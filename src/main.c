@@ -17,7 +17,13 @@ int main(int argc, char *argv[]) {
 
   if(strcmp(input,"exit") == 0) break;
 
+
+
+  if (strncmp(input, "echo ", 5) == 0) {
+    printf("%s\n", input + 5);
+} else {
   printf("%s: command not found\n", input);
+}
 
 
   }
