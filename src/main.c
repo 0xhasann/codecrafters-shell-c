@@ -59,7 +59,10 @@ int main(int argc, char *argv[]) {
 #define PATH_SEP ":"
 #endif
 
+#define MAX_SIZE 1024
+static char command_buf[MAX_SIZE];
 int find_file(char *arg, char *path_env, int verbose);
+char *pwd() { return getcwd(command_buf, MAX_SIZE); }
 
 int main(int argc, char *argv[]) {
   char cmd[100];
@@ -68,12 +71,9 @@ int main(int argc, char *argv[]) {
   char tmp_input[999];
   char *tok;
 
-#define MAX_SIZE 1024
-
-  static char command_buf[MAX_SIZE];
   path_env = getenv("PATH");
   setbuf(stdout, NULL);
-  char *pwd() { return getcwd(command_buf, MAX_SIZE); }
+
   while (1) {
     printf("$ ");
     fgets(input, 999, stdin);
@@ -85,7 +85,7 @@ int main(int argc, char *argv[]) {
     else if (strcmp(tok, "type") == 0) {
       tok = strtok(NULL, " ");
       if (strcmp(tok, "echo") == 0 || strcmp(tok, "exit") == 0 ||
-          strcmp(tok, "type") == 0) {
+          strcmp(tok, "type") == 0 || strcmp(tok, "pwd") == 0) {
         printf("%s is a shell builtin\n", tok);
         continue;
       }
