@@ -43,13 +43,13 @@ int main(int agrc, char *agrv[]) {
       printf("\n");
     } else if (strcmp(args[0], "type") == 0) {
       if (args[1] != NULL) {
-        type_command(args[1]);
+        type_command(args + 1);
       }
 
     } else if (strcmp(args[0], "pwd") == 0) {
       printf("%s\n", pwd());
     } else if (strcmp(args[0], "cd") == 0) {
-      if (args[1] == NULL) {
+      if (args[1] == NULL || strcmp(args[1], "~") == 0) {
         char *home = getenv("HOME");
         chdir(home);
       } else if (chdir(args[1]) == -1) {
