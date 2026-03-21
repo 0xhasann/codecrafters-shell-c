@@ -1,64 +1,50 @@
-#include "path.h"
-#include <stdlib.h> // malloc, realloc
-#include <string.h> // strncpy, strtok
-#include <sys/stat.h>
-#include <sys/types.h>
-JB_Path* path = NULL;
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <sys/unistd.h>
+#include <unistd.h>
 
-JB_Path* load_path() {
-    JB_Path* path = (JB_Path*) malloc(sizeof(JB_Path));
-    if (!path) {
-        fprintf(stderr, "Failed to malloc path\n"); 
-        exit(1);
-    }
+#define MAX_VALUE 1024
+static char command_buf[MAX_VALUE];
 
-    char* path_env = getenv("PATH");
-    if (!path_env) {
-        fprintf(stderr, "PATH variable not available\n"); 
-        exit(1);
-    }
+char *pwd() { return getcwd(command_buf, MAX_VALUE); }
 
-    char** dirs = split(path_env, ":");  
-    if (!dirs) {
-        fprintf(stderr, "split failed\n"); 
-        exit(1);
-    }
-
-    path->dirs = dirs;
-
-    return path;
+int is_builtin(char *cmd) {
+  const char *builtins[] = {"cd", "echo", "exit", "pwd", "type"};
+  int size = sizeof(builtins) / sizeof(builtins[0]);
+  for (int i = 0; i < size; i++) {
+    if (strcmp(cmd, builtins[i]) == 0)
+      return 1;
+  }
+  return 0;
 }
 
-char* find_in_path(JB_Path* path, char* needle) {
-    int i = 0;
-    char* dir;
-    struct dirent *dp;
-    while ((dir = path->dirs[i++]) != NULL) {
-      DIR *d = opendir(dir);
-      if (d == NULL) {
-        continue;
-      }
-        while ((dp = readdir(d)) != NULL) {
-            //printf("DEBUG: dir: %s file: %s\n", dir, dp->d_name);
-            if (strcmp(dp->d_name, needle) == 0) {
-              // char* path = (char*) malloc((strlen(dir) + strlen(dp->d_name) +
-              // 2) * sizeof(char)); strcat(path, dir); strcat(path, "/");
-              // strcat(path, dp->d_name);
-              // return path;
-              char *full_path = (char *)malloc(
-                  (strlen(dir) + strlen(dp->d_name) + 2) * sizeof(char));
-              strcpy(full_path, dir);
-              strcat(full_path, "/");
-              strcat(full_path, dp->d_name);
-              struct stat st;
-              if (stat(full_path, &st) == 0 && (st.st_mode & 0111)) {
-                closedir(d);
-                return full_path;
-              }
-              free(full_path);
-            }
-        }
-        closedir(d);
+void type_command(char *cmd) {
+
+  if (is_builtin(cmd)) {
+    printf("%s is a shell builtin\n", cmd);
+    return;
+  }
+
+  char *path = getenv("PATH");
+  if (path == NULL) {
+    printf("PATH not found\n");
+    return;
+  }
+
+  char *copy_path = strdup(path);
+
+  char *dir = strtok(copy_path, ":");
+  while (dir != NULL) {
+    char full_path[1024];
+    snprintf(full_path, sizeof(full_path), "%s/%s", dir, cmd);
+    if (access(full_path, X_OK) == 0) {
+      printf("%s is %s\n", cmd, full_path);
+      free(copy_path);
+      return;
     }
-    return NULL;
+    dir = strtok(NULL, ":");
+  }
+  printf("%s not found\n", cmd);
+  free(copy_path);
 }
