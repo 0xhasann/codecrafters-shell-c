@@ -12,29 +12,56 @@ int main(int agrc, char *agrv[]) {
     fflush(stdout);
 
     char command[1024];
+    char *args[100];
+    char *ptr = command;
+    char current[1024];
+    int k = 0;
+    int c = 0;
     fgets(command, sizeof(command), stdin);
 
     command[strcspn(command, "\n")] = 0;
 
-    char *args[100];
-    int i = 0;
+    while (*ptr) {
+      if (*ptr == ' ') {
+        if (k > 0) {
+          current[k] = '\0';
+          args[c++] = strdup(current);
+          k = 0;
+        }
+        ptr++;
+        continue;
+      }
 
-    char *token = strtok(command, " ");
-    while (token != NULL) {
-      args[i++] = token;
-      token = strtok(NULL, " ");
+      if (*ptr == '\'') {
+        ptr++;
+
+        while (*ptr && *ptr != '\'') {
+          current[k++] = *ptr++;
+        }
+
+        if (*ptr == '\'')
+          ptr++;
+
+        continue;
+      }
+      current[k++] = *ptr;
+      ptr++;
     }
-    args[i] = NULL;
+    if (k > 0) {
+      current[k] = '\0';
+      args[c++] = strdup(current);
+    }
+
+    args[c] = NULL;
     if (args[0] == NULL)
       continue;
     const char *inbuilt_command[] = {"echo", "type", "exit"};
     int size = sizeof(inbuilt_command) / sizeof(inbuilt_command[0]);
 
-    // sscanf(command, "%s %[^\n]", name, args);
-
     if (strcmp(args[0], "exit") == 0) {
       break;
     } else if (strcmp(args[0], "echo") == 0) {
+
       for (int j = 1; args[j] != NULL; j++) {
         printf("%s", args[j]);
         if (args[j + 1] != NULL)
