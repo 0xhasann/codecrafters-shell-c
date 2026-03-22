@@ -43,6 +43,18 @@ int main(int agrc, char *agrv[]) {
           ptr++;
 
         continue;
+      } else if (*ptr == '"') {
+        if (*ptr == '"') {
+          ptr++;
+          while (*ptr && *ptr != '"') {
+            current[k++] = *ptr;
+            ptr++;
+          }
+          if (*ptr == '"') {
+            ptr++;
+          }
+          continue;
+        }
       }
       current[k++] = *ptr;
       ptr++;
