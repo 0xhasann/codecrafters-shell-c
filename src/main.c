@@ -32,6 +32,15 @@ int main(int agrc, char *agrv[]) {
         continue;
       }
 
+      if (*ptr == '\\') {
+        ptr++;
+        if (*ptr) {
+          current[k++] = *ptr;
+          ptr++;
+        }
+        continue;
+      }
+
       if (*ptr == '\'') {
         ptr++;
 
@@ -56,6 +65,7 @@ int main(int agrc, char *agrv[]) {
           continue;
         }
       }
+
       current[k++] = *ptr;
       ptr++;
     }
