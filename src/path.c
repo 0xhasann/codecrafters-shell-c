@@ -3,6 +3,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <sys/fcntl.h>
 #include <sys/unistd.h>
 #include <unistd.h>
 #define MAX_VALUE 1024
@@ -13,7 +14,8 @@ char *pwd() { return getcwd(command_buf, MAX_VALUE); }
 int handle_redirection(char *args[], int *redirection_fd) {
 
   for (int i = 0; args[i] != NULL; i++) {
-    if (strcmp(args[i], ">") == 0 || strcmp(args[i], "1>") == 0) {
+    if (strcmp(args[i], ">") == 0 || strcmp(args[i], "1>") == 0 ||
+        strcmp(args[i], ">>") == 0 || strcmp(args[i], "1>>") == 0) {
       *redirection_fd = STDOUT_FILENO;
 
     } else if (strcmp(args[i], "2>") == 0) {
@@ -29,7 +31,7 @@ int handle_redirection(char *args[], int *redirection_fd) {
       args[i + 1] = NULL;
       int saved_output = dup(*redirection_fd);
 
-      int fd = open(fileName, O_WRONLY | O_CREAT | O_TRUNC, 0644);
+      int fd = open(fileName, O_WRONLY | O_CREAT | O_APPEND, 0644);
       if (fd < 0) {
         perror("open");
         return -1;
