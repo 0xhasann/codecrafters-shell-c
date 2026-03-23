@@ -18,7 +18,7 @@ int handle_redirection(char *args[], int *redirection_fd) {
         strcmp(args[i], ">>") == 0 || strcmp(args[i], "1>>") == 0) {
       *redirection_fd = STDOUT_FILENO;
 
-    } else if (strcmp(args[i], "2>") == 0) {
+    } else if (strcmp(args[i], "2>") == 0 || strcmp(args[i], "2>>") == 0) {
       *redirection_fd = STDERR_FILENO;
     }
     if (*redirection_fd != -1) {
