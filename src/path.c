@@ -1,13 +1,43 @@
+#include "path.h"
+#include <fcntl.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 #include <sys/unistd.h>
 #include <unistd.h>
-
 #define MAX_VALUE 1024
 static char command_buf[MAX_VALUE];
 
 char *pwd() { return getcwd(command_buf, MAX_VALUE); }
+
+int handle_redirection(char *args[]) {
+
+  for (int i = 0; args[i] != NULL; i++) {
+    if (strcmp(args[i], ">") == 0 || strcmp(args[i], "1>") == 0) {
+      if (args[i + 1] == NULL) {
+        printf("Expacted file name after >");
+        return -1;
+      }
+      char *fileName = args[i + 1];
+      args[i] = NULL;
+      args[i + 1] = NULL;
+      int saved_output = dup(STDOUT_FILENO);
+
+      int fd = open(fileName, O_WRONLY | O_CREAT | O_TRUNC, 0644);
+      if (fd < 0) {
+        perror("open");
+        return -1;
+      }
+
+      dup2(fd, STDOUT_FILENO);
+      close(fd);
+
+      return saved_output;
+    }
+  }
+
+  return -1;
+}
 
 int is_builtin(char *cmd) {
   const char *builtins[] = {"cd", "echo", "exit", "pwd", "type"};

@@ -93,8 +93,8 @@ int main(int agrc, char *agrv[]) {
     args[c] = NULL;
     if (args[0] == NULL)
       continue;
-    const char *inbuilt_command[] = {"echo", "type", "exit"};
-    int size = sizeof(inbuilt_command) / sizeof(inbuilt_command[0]);
+
+    int saved_output = handle_redirection(args);
 
     if (strcmp(args[0], "exit") == 0) {
       break;
@@ -121,14 +121,13 @@ int main(int agrc, char *agrv[]) {
         printf("%s: No such file or directory\n", args[1]);
       }
     } else {
-      // printf("%s: command not found\n", args[0]);
+
       char *path = find_executable(args[0]);
 
       if (path == NULL) {
         printf("%s: command not found\n", args[0]);
         continue;
       }
-
       pid_t pid = fork();
 
       if (pid == 0) {
@@ -139,6 +138,11 @@ int main(int agrc, char *agrv[]) {
       } else {
         wait(NULL);
       }
+    }
+
+    if (saved_output != -1) {
+      dup2(saved_output, STDOUT_FILENO);
+      close(saved_output);
     }
   }
 
