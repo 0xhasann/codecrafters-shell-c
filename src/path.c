@@ -10,10 +10,16 @@ static char command_buf[MAX_VALUE];
 
 char *pwd() { return getcwd(command_buf, MAX_VALUE); }
 
-int handle_redirection(char *args[]) {
+int handle_redirection(char *args[], int *redirection_fd) {
 
   for (int i = 0; args[i] != NULL; i++) {
     if (strcmp(args[i], ">") == 0 || strcmp(args[i], "1>") == 0) {
+      *redirection_fd = STDOUT_FILENO;
+
+    } else if (strcmp(args[i], "2>") == 0) {
+      *redirection_fd = STDERR_FILENO;
+    }
+    if (*redirection_fd != -1) {
       if (args[i + 1] == NULL) {
         printf("Expacted file name after >");
         return -1;
@@ -21,7 +27,7 @@ int handle_redirection(char *args[]) {
       char *fileName = args[i + 1];
       args[i] = NULL;
       args[i + 1] = NULL;
-      int saved_output = dup(STDOUT_FILENO);
+      int saved_output = dup(*redirection_fd);
 
       int fd = open(fileName, O_WRONLY | O_CREAT | O_TRUNC, 0644);
       if (fd < 0) {
@@ -29,7 +35,7 @@ int handle_redirection(char *args[]) {
         return -1;
       }
 
-      dup2(fd, STDOUT_FILENO);
+      dup2(fd, *redirection_fd);
       close(fd);
 
       return saved_output;

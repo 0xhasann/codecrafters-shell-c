@@ -94,7 +94,9 @@ int main(int agrc, char *agrv[]) {
     if (args[0] == NULL)
       continue;
 
-    int saved_output = handle_redirection(args);
+    int redirection_fd = -1;
+
+    int saved_output = handle_redirection(args, &redirection_fd);
 
     if (strcmp(args[0], "exit") == 0) {
       break;
@@ -141,7 +143,7 @@ int main(int agrc, char *agrv[]) {
     }
 
     if (saved_output != -1) {
-      dup2(saved_output, STDOUT_FILENO);
+      dup2(saved_output, redirection_fd);
       close(saved_output);
     }
   }

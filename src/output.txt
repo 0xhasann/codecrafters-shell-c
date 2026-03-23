@@ -1,1 +1,12 @@
-wow
+a.out
+A.txt
+B.txt
+dog.md
+executable.c
+J.txt
+main
+main.c
+output.txt
+path.c
+path.h
+shell
