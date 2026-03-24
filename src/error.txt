@@ -1,0 +1,4 @@
+cat: hello: No such file or directory
+cat: this: No such file or directory
+cat: is: No such file or directory
+cat: what: No such file or directory
