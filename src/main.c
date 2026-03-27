@@ -29,6 +29,26 @@ int main(int argc, char *argv[]) {
     strncpy(command, input, sizeof(command) - 1);
     command[sizeof(command) - 1] = '\0';
 
+    if (strchr(command, '|')) {
+      char *left = strtok(command, "|");
+      char *right = strtok(NULL, "|");
+
+      while (*left == ' ')
+        left++;
+      while (*right == ' ')
+        right++;
+
+      char *cmd1[100];
+      char *cmd2[100];
+
+      format_input(cmd1, left);
+      format_input(cmd2, right);
+
+      run_pipeline(cmd1, cmd2);
+      continue;
+    }
+
+    memset(args, 0, sizeof(args));
     format_input(args, command);
     if (args[0] == NULL)
       continue;
@@ -39,19 +59,34 @@ int main(int argc, char *argv[]) {
       break;
     } else if (strcmp(args[0], "echo") == 0) {
       custom_echo(args);
+      continue;
     } else if (strcmp(args[0], "type") == 0) {
       type_command(args + 1);
+      continue;
     } else if (strcmp(args[0], "pwd") == 0) {
       printf("%s\n", pwd());
+      continue;
     } else if (strcmp(args[0], "cd") == 0) {
       custom_cd(args);
+      continue;
     } else {
       custom_executable(args);
+      continue;
     }
 
     if (saved_output != -1) {
       dup2(saved_output, redirection_fd);
       close(saved_output);
+    }
+
+    pid_t pid = fork();
+
+    if (pid == 0) {
+      execvp(args[0], args);
+      perror("exec failed");
+      exit(1);
+    } else {
+      wait(NULL);
     }
 
     free(input);

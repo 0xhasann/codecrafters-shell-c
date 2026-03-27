@@ -1,5 +1,4 @@
 #include "path.h"
-#include <_string.h>
 #include <dirent.h>
 #include <fcntl.h>
 #include <readline/history.h>
@@ -21,18 +20,22 @@ char *file_generator(const char *text, int state) {
 
   static char dir_path[1024];
   static char prefix[1024];
+  static int has_slash;
 
   if (state == 0) {
     char *slash = strrchr(text, '/');
 
     if (slash) {
-      int dir_len = slash - text + 1;
+      has_slash = 1;
 
+      int dir_len = slash - text + 1;
       strncpy(dir_path, text, dir_len);
       dir_path[dir_len] = '\0';
 
       strcpy(prefix, slash + 1);
     } else {
+      has_slash = 0;
+
       strcpy(dir_path, ".");
       strcpy(prefix, text);
     }
@@ -46,51 +49,39 @@ char *file_generator(const char *text, int state) {
   while ((entry = readdir(dir)) != NULL) {
     if (strncmp(entry->d_name, prefix, strlen(prefix)) == 0) {
 
-      char *result = malloc(strlen(dir_path) + strlen(entry->d_name) + 1);
+      char *result;
+      if (entry->d_type == DT_DIR) {
+        rl_completion_append_character = '\0';
 
-      sprintf(result, "%s/%s", dir_path, entry->d_name);
+        if (has_slash) {
+          result = malloc(strlen(dir_path) + strlen(entry->d_name) + 2);
+          sprintf(result, "%s%s/", dir_path, entry->d_name);
+        } else {
+          result = malloc(strlen(entry->d_name) + 2);
+          sprintf(result, "%s/", entry->d_name);
+        }
 
-      return result;
+        return result;
+      } else {
+
+        rl_completion_append_character = ' ';
+
+        if (has_slash) {
+          result = malloc(strlen(dir_path) + strlen(entry->d_name) + 1);
+          sprintf(result, "%s%s", dir_path, entry->d_name);
+        } else {
+
+          result = strdup(entry->d_name);
+        }
+
+        return result;
+      }
     }
   }
 
   closedir(dir);
   return NULL;
 }
-
-// char *file_generator(const char *text, int state) {
-//   static DIR *dir;
-//   static struct dirent *entry;
-//   static char dir_path[1024];
-//   static char prefix[1024];
-
-//   if (state == 0) {
-//     dir = opendir(".");
-//   }
-
-//   while ((entry = readdir(dir)) != NULL) {
-//     if (strncmp(entry->d_name, text, strlen(text)) == 0) {
-
-//       if (completion_start == 0) {
-//         char *name = strdup(entry->d_name);
-
-//         char *dot = strrchr(name, '.');
-//         if (dot) {
-//           *dot = '\0';
-//           // *dot = ' ';
-//           // *(dot+1) ='\0';
-//         }
-
-//         return name;
-//       } else {
-//         return strdup(entry->d_name);
-//       }
-//     }
-//   }
-
-//   closedir(dir);
-//   return NULL;
-// }
 
 char *command_generator(const char *text, int state) {
   static int index, len;
@@ -122,9 +113,12 @@ char **my_completion(const char *text, int start, int end) {
   char **matches = NULL;
 
   if (start == 0) {
+
     matches = rl_completion_matches(text, command_generator);
 
-    if (matches == NULL) {
+    if (matches != NULL) {
+      rl_completion_append_character = ' ';
+    } else {
       matches = rl_completion_matches(text, file_generator);
     }
   } else {
@@ -134,10 +128,5 @@ char **my_completion(const char *text, int start, int end) {
   if (matches == NULL) {
     write(STDOUT_FILENO, "\a", 1);
   }
-  // rl_completion_append_character = ' ';
   return matches;
-
-  // rl_completion_append_character = '\0';
-
-  // return rl_completion_matches(text, file_generator);
 }
