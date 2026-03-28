@@ -12,7 +12,7 @@ int main(int argc, char *argv[]) {
 
   rl_bind_key('\t', rl_complete);
   rl_attempted_completion_function = my_completion;
-  // using_history();
+  using_history();
 
   while (1) {
 
@@ -56,22 +56,17 @@ int main(int argc, char *argv[]) {
     int saved_output = handle_redirection(args, &redirection_fd);
 
     if (strcmp(args[0], "exit") == 0) {
-      break;
+      /* fall through to restore + free + break */
     } else if (strcmp(args[0], "echo") == 0) {
       custom_echo(args);
-      continue;
     } else if (strcmp(args[0], "type") == 0) {
       type_command(args + 1);
-      continue;
     } else if (strcmp(args[0], "pwd") == 0) {
       printf("%s\n", pwd());
-      continue;
     } else if (strcmp(args[0], "cd") == 0) {
       custom_cd(args);
-      continue;
     } else {
       custom_executable(args);
-      continue;
     }
 
     if (saved_output != -1) {
@@ -79,17 +74,10 @@ int main(int argc, char *argv[]) {
       close(saved_output);
     }
 
-    pid_t pid = fork();
-
-    if (pid == 0) {
-      execvp(args[0], args);
-      perror("exec failed");
-      exit(1);
-    } else {
-      wait(NULL);
-    }
-
+    int exiting = (strcmp(args[0], "exit") == 0);
     free(input);
+    if (exiting)
+      break;
   }
 
   return 0;
