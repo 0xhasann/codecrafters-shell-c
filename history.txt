@@ -1,9 +1,9 @@
-echo hello
-echo wow
+mango blueberry grape
+banana pineapple
+
 echo A
 echo B
-history -a history.txt 
-echo C
-history -a history.txt 
-history -a history.txt
-history -a history.txt
+history
+exit
+exit
+exit
