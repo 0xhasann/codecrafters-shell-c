@@ -10,6 +10,8 @@
 
 int main(int argc, char *argv[]) {
 
+  handle_sigint();
+
   rl_bind_key('\t', rl_complete);
   rl_attempted_completion_function = my_completion;
   // using_history();
@@ -50,7 +52,6 @@ int main(int argc, char *argv[]) {
     //   run_pipeline(cmd1, cmd2);
     //   continue;
     // }
-
     // multi pipe cmd
     if (strchr(command, '|')) {
 
