@@ -14,9 +14,6 @@ void custom_history(char *args[], char *input) {
     his_start_index = history_length - atoi(args[1]);
   }
 
-  printf("last_appended %d history_length %d\n", last_appended, history_length);
-  fflush(stdout);
-
   if (args[1] && strcmp(args[1], "-r") == 0) {
 
     if (args[2]) {
