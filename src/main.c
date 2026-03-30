@@ -92,6 +92,6 @@ int main(int argc, char *argv[]) {
     if (exiting)
       break;
   }
-
+  write_history(histfile);
   return 0;
 }
