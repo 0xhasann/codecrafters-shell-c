@@ -1,3 +1,9 @@
 echo hello
 echo wow
-<|EMPTY LINE|>
+echo A
+echo B
+history -a history.txt 
+echo C
+history -a history.txt 
+history -a history.txt
+history -a history.txt
