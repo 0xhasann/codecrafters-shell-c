@@ -32,3 +32,4 @@ Note: This section is for stages 2 and beyond.
    `src/main.c`.
 1. Run `codecrafters submit` to submit your solution to CodeCrafters. Test
    output will be streamed to your terminal.
+[31mmain[39;49m[0m
