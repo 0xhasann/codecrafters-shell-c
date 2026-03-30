@@ -57,7 +57,7 @@ int main(int argc, char *argv[]) {
 
     if (strcmp(args[0], "exit") == 0) {
       free(input);
-      exit(0);
+      break;
     } else if (strcmp(args[0], "echo") == 0) {
       custom_echo(args);
     } else if (strcmp(args[0], "type") == 0) {
